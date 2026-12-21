@@ -1,0 +1,17 @@
+{
+  "name": "ludo-arena",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ludo com dado justo e cartas que só se ganham jogando.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.js",
+    "balance": "node sim/balance.js",
+    "levels": "node sim/levels.js"
+  },
+  "dependencies": {
+    "ws": "8.18.3"
+  }
+}

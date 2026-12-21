@@ -1,0 +1,11 @@
+# Configuração do Render (Blueprint): um serviço web grátis que serve o jogo e as salas online.
+services:
+  - type: web
+    name: ludo-arena
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
