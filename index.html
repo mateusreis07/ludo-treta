@@ -51,6 +51,8 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;gap:20px;
 .pc.cur{z-index:7}
 .pc.fly{transition:left .55s cubic-bezier(.3,.1,.3,1),top .55s cubic-bezier(.3,.1,.3,1)}
 .pc .bd{position:absolute;inset:0;border-radius:50% 50% 44% 44%;background:radial-gradient(circle at 32% 26%,#ffffffaa 0 11%,transparent 12%),var(--pc);border:2px solid #00000055;box-shadow:inset 0 -4px 0 #0003,0 3px 0 #0005}
+:root:not(.cb) .pc .acc{display:none}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;grid-row:span 2;align-self:center;justify-self:center}
 .pc .acc{position:absolute;left:50%;top:-44%;width:64%;transform:translateX(-50%);overflow:visible}
 .pc .acc path{stroke:#0007;stroke-width:1.4;stroke-linejoin:round}
 .pc.done .acc,.pc.mini .acc{top:-36%}
@@ -69,6 +71,8 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;gap:20px;
 .pc.fz .ey{animation:none;transform:scaleY(.35)}
 .pc.sh::after{content:"";position:absolute;inset:-22%;border-radius:50%;border:3px dashed #8ef0b5;box-shadow:0 0 12px #8ef0b5;animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.ntag{position:absolute;transform:translate(-50%,-50%);z-index:6;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;font-size:clamp(10px,1.9vw,15px);line-height:1.25;color:#fff;background:#0007;padding:0 8px;border-radius:9px;pointer-events:none;transition:background .2s}
+.ntag.on{background:#fff;color:#141a1b;box-shadow:0 0 0 2px var(--pc),0 0 12px #fff8}
 .chest{position:absolute;width:4.8%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;pointer-events:none;animation:glow 1.3s ease-in-out infinite alternate}
 .chest svg{width:100%;height:100%;display:block}
 @keyframes glow{from{filter:drop-shadow(0 0 1px #ffc531)}to{filter:drop-shadow(0 0 7px #ffc531)}}
@@ -79,6 +83,12 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;gap:20px;
 .dest b svg{width:120%;height:120%}
 .dest .cap{background:#d62d20}.dest .dng{background:#e07800}.dest .safe{background:#2f7d5b}.dest .home{background:#1b2426}.dest .chest{background:transparent;box-shadow:none}
 @keyframes dpulse{to{background:#ffffffd8}}
+.emo{position:absolute;z-index:24;pointer-events:none;font-size:clamp(18px,4vw,30px);line-height:1;transform:translate(-50%,-50%);opacity:0;animation:emoUp 1.9s ease-out forwards}
+.emo.big{font-size:clamp(40px,10vw,76px);animation:emoPop 1.8s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes emoUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-80%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-380%) rotate(var(--rt)) scale(.9)}}
+@keyframes emoPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-20deg)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(8deg)}35%{transform:translate(-50%,-50%) scale(.95) rotate(-6deg)}50%{transform:translate(-50%,-50%) scale(1.05) rotate(4deg)}80%{opacity:1;transform:translate(-50%,-55%) scale(1) rotate(0)}100%{opacity:0;transform:translate(-50%,-70%) scale(.8)}}
+.calm .emo{opacity:1}
+@media (prefers-reduced-motion:reduce){.emo{opacity:1}}
 .bubble{position:absolute;transform:translate(-50%,-100%);background:var(--cream);color:#1b2426;font-weight:800;font-size:clamp(13px,2.2vw,18px);line-height:1.2;padding:4px 12px;border-radius:14px;white-space:nowrap;z-index:25;pointer-events:none;box-shadow:0 4px 0 #0004;border:3px solid var(--pc);animation:bub 2.6s ease forwards}
 @keyframes bub{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}10%{opacity:1;transform:translate(-50%,-100%) scale(1.05)}85%{opacity:1;transform:translate(-50%,-100%) scale(1)}100%{opacity:0;transform:translate(-50%,-115%)}}
 .pt{position:absolute;width:1.3%;aspect-ratio:1;border-radius:50%;background:var(--pc);transform:translate(-50%,-50%);animation:pt .75s ease-out forwards;z-index:15;pointer-events:none}
@@ -196,6 +206,13 @@ aside{display:grid;gap:14px}
 .dlg p{margin:0 0 12px}
 .mrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-weight:700;margin:4px 0 6px}
 .mrow select,.seat input,.seat select{font-size:16px;min-height:44px;border-radius:10px;border:2px solid #d8c9a8;background:#fff;color:#1b2426;padding:0 10px;width:100%}
+.mh{font-size:17px;margin:4px 0 8px}
+.corners{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.corners button{min-height:48px;border-radius:12px;background:#fff;border:3px solid transparent;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;padding:6px 10px;text-align:left}
+.corners button[aria-pressed=true]{border-color:#1b2426}
+.corners i{width:22px;height:22px;border-radius:5px;background:#e8dfc9;position:relative;flex:none}
+.corners i::after{content:"";position:absolute;width:10px;height:10px;border-radius:3px;background:var(--pc)}
+.corners i.c0::after{left:1px;top:1px}.corners i.c1::after{right:1px;top:1px}.corners i.c2::after{right:1px;bottom:1px}.corners i.c3::after{left:1px;bottom:1px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e8dfc9;border-radius:14px;padding:4px;margin:10px 0 12px}
 .tabs button{min-height:44px;border-radius:10px;font-weight:800;color:#1b2426}
 .tabs button[aria-selected=true]{background:#1b2426;color:var(--cream)}
@@ -291,6 +308,9 @@ aside{display:grid;gap:14px}
   <div class="dlg">
     <h2>Partida em andamento</h2>
     <p id="menuinfo" class="pnote"></p>
+    <h3 class="mh">Onde fica a sua cor no tabuleiro</h3>
+    <div class="corners" id="mCorners"></div>
+    <label class="chk"><input type="checkbox" id="cbm" class="cbx"> Modo daltônico (formato nas peças e símbolo nas bases)</label>
     <button class="go" id="mResume">Continuar jogando</button>
     <button class="go alt" id="mNew">Começar outra partida</button>
     <button class="go alt" id="mLeave">Sair da sala</button>
@@ -336,7 +356,8 @@ aside{display:grid;gap:14px}
     <h3>Dado</h3><div class="skins" id="pdice"></div>
     <h3>Acessibilidade</h3>
     <label class="chk"><input type="checkbox" id="calm"> Menos animação</label>
-    <p class="pnote">Cada cor tem um personagem com formato próprio na cabeça e um símbolo na base: Brasa (chama, vermelho), Broto (folha, verde), Sol (raios, amarelo) e Gota (gota, azul). Dá pra diferenciar as peças sem depender da cor.</p>
+    <label class="chk"><input type="checkbox" id="cbp" class="cbx"> Modo daltônico</label>
+    <p class="pnote">No modo daltônico, cada cor ganha um formato próprio na cabeça das peças e um símbolo na base: Brasa (chama, vermelho), Broto (folha, verde), Sol (raios, amarelo) e Gota (gota, azul). Dá pra diferenciar as peças sem depender da cor.</p>
   </div>
 </div>
 <div id="toast" class="toast hidden" role="status"></div>
@@ -370,7 +391,8 @@ const CH=[
 const SUNP=(()=>{const p=[];for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,r=i%2?6.2:11;p.push((12+Math.cos(a)*r).toFixed(2)+' '+(12+Math.sin(a)*r).toFixed(2))}return'M'+p.join('L')+'Z'})();
 const EMB=['M12 1.5c.8 3.6 5.6 6 5.6 11.4a5.6 5.6 0 0 1-11.2 0c0-3 1.7-4.6 2.4-7 1 1.2 1.7 2.6 1.9 4 .9-2.8.9-5.6 1.3-8.4z',
   'M4 20C4 10.8 10.2 4 20.5 3.5 20.5 13.4 14 20 4 20z',SUNP,'M12 2C9.2 6.8 6 10.3 6 14.2a6 6 0 0 0 12 0C18 10.3 14.8 6.8 12 2z'];
-const emb=(p,cls='em')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${EMB[p]}" fill="${COL[p]}"/></svg>`;
+// Com o modo daltônico, o símbolo de cada cor; sem ele, só a bolinha da cor
+const emb=(p,cls='em')=>OPTS.cb?`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${EMB[p]}" fill="${COL[p]}"/></svg>`:`<i class="dot" style="background:${COL[p]}"></i>`;
 const THEMES={
   feltro:{page:'radial-gradient(circle at 30% 15%,#15494e,#0d3236 45%,#08201f)',frame:'#132a2d',board:'#fff6e3',cell:'#fffdf7',line:'#d8c9a8',inner:'#fff6e3',star:'#c4b28c'},
   noite:{page:'radial-gradient(circle at 30% 15%,#2e3466,#171b3a 45%,#0a0c1e)',frame:'#0e1130',board:'#262d52',cell:'#353d68',line:'#4a5387',inner:'#1f2546',star:'#ffd86b'},
@@ -385,10 +407,10 @@ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const rng=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 
-let S=null,D=null,feed=[],sel=null,busy=false,GID=0,actN=0,autoMove=false,muted=false,AC=null,rx=0,ry=0,pieceEl=[],tipT=0,tipNow=null,pendingTip=null,reactT=0;
+let S=null,D=null,feed=[],sel=null,busy=false,GID=0,actN=0,autoMove=false,decideAt=0,muted=false,AC=null,rx=0,ry=0,pieceEl=[],tipT=0,tipNow=null,pendingTip=null,reactT=0;
 // Preferências e dicas já vistas ficam só neste aparelho
 const store={get(k,d){try{const v=localStorage.getItem('ludoArena.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ludoArena.'+k,JSON.stringify(v))}catch(e){}}};
-const OPTS=Object.assign({level:'medium',speed:1,tips:true,calm:false,powers:true},store.get('opts',{}));
+const OPTS=Object.assign({level:'medium',speed:1,tips:true,calm:false,powers:true,cb:false},store.get('opts',{}));
 let PROF=G.normalize(store.get('profile',null)),MATCH=G.newMatch(-1);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const seen=new Set(store.get('tips',[]));
@@ -423,8 +445,40 @@ const SFX={
   block:()=>tone(240,.2,'square',.07,0,480)
 };
 function sfx(n){try{SFX[n]()}catch(e){}}
+// Sons das reações (sintetizados na hora, sem arquivos de áudio)
+function noise(d,vol,when,cut){const a=ac();if(!a||muted)return;const t=a.currentTime+(when||0),n=Math.floor(a.sampleRate*d),buf=a.createBuffer(1,n,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=cut||600;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(f).connect(g).connect(a.destination);src.start(t);src.stop(t+d)}
+// nota "falada": dente de serra num filtro que abre e fecha, com vibrato opcional (trombone, risada, rosnado)
+function voice(f,d,vol,when,o={}){const a=ac();if(!a||muted)return;const t=a.currentTime+(when||0);const os=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain();os.type=o.type||'sawtooth';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.vib;lg.gain.value=o.depth||f*.03;l.connect(lg).connect(os.frequency);l.start(t);l.stop(t+d)}
+  if(o.trem){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.trem;lg.gain.value=vol*.8;l.connect(lg).connect(g.gain);l.start(t);l.stop(t+d)}
+  fl.type='lowpass';fl.Q.value=o.q||6;fl.frequency.setValueAtTime(o.f0||500,t);fl.frequency.linearRampToValueAtTime(o.f1||1600,t+d*.35);fl.frequency.linearRampToValueAtTime(o.f0||500,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol,t+d*.7);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  os.connect(fl).connect(g).connect(a.destination);os.start(t);os.stop(t+d+.05)}
+const RSFX={
+  'Haha!':()=>[0,1,2,3,4].forEach(i=>voice(330-i*18,.12,.09,i*.13,{to:260-i*18,f0:700,f1:2200,q:8})),
+  'Boa!':()=>{tone(784,.12,'triangle',.12);tone(988,.12,'triangle',.12,.1);tone(1319,.35,'triangle',.11,.2);tone(2637,.25,'sine',.04,.3)},
+  'Foi mal':()=>{[311,293,277].forEach((f,i)=>voice(f,.32,.1,i*.36,{f0:350,f1:1200}));voice(262,.9,.1,1.08,{vib:6,depth:9,f0:350,f1:1100})},
+  'Volta aqui!':()=>{voice(1100,.16,.07,0,{type:'sine',to:1800,f0:3000,f1:4000});voice(1800,.32,.07,.17,{type:'sine',to:1000,vib:30,depth:60,f0:3000,f1:4000})},
+  'Que sorte…':()=>{[1047,1319,1568,2093,2637,3136].forEach((f,i)=>tone(f,.4,'sine',.05,i*.07));noise(.5,.02,.05,6000)},
+  'Grrr':()=>{voice(82,.75,.16,0,{to:70,trem:28,f0:220,f1:520,q:3});noise(.75,.06,0,380)},
+  'Hmpf.':()=>{noise(.18,.08,0,900);voice(140,.14,.07,.02,{to:110,f0:300,f1:700})}
+};
+function reactSound(t){try{RSFX[t]&&RSFX[t]()}catch(e){}}
 
 /* ---------- tabuleiro ---------- */
+// Giro do tabuleiro: cada um escolhe em que canto a própria cor aparece (só muda a vista, não as regras)
+const CORNERS=['Em cima, à esquerda','Em cima, à direita','Embaixo, à direita','Embaixo, à esquerda'];
+function mySeat(){if(!S)return -1;if(NET.on)return NET.seat;return S.players.findIndex(P=>P.type==='human')}
+function ROT(){const me=mySeat();if(me<0||!(OPTS.corner>=0))return 0;return(OPTS.corner-me+4)%4}
+function RT(x,y){for(let i=ROT();i>0;i--)[x,y]=[15-y,x];return{x,y}}
+// Nome de cada jogador na borda da base dele
+const NAMEPOS=[[3,.36],[12,.36],[12,14.64],[3,14.64]];
+function renderNames(V){
+  let el=$('names');if(!el){el=document.createElement('div');el.id='names';$('layer').appendChild(el)}
+  if(!V||!S){el.innerHTML='';return}
+  el.innerHTML=V.players.map((P,p)=>{if(!L.isOn(P))return'';const[x,y]=NAMEPOS[(p+ROT())%4];const me=NET.on&&p===NET.seat;
+    return`<div class="ntag${p===V.turn&&V.phase!=='over'?' on':''}" style="left:${x/15*100}%;top:${y/15*100}%;--pc:${COL[p]}">${esc(P.name)}${me?' (você)':''}${P.type==='bot'?' · bot':''}</div>`}).join('');
+}
 function star(cx,cy,f){const p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.17:.38;p.push((cx+Math.cos(a)*r).toFixed(3)+','+(cy+Math.sin(a)*r).toFixed(3))}return`<polygon points="${p.join(' ')}" fill="${f}"/>`}
 function drawBoard(){
   const on=p=>!S||L.isOn(S.players[p]);
@@ -433,7 +487,7 @@ function drawBoard(){
   let s=`<rect width="15" height="15" fill="${T.board}"/>`;
   L.BASE.forEach(([r,c],p)=>{
     s+=`<g opacity="${on(p)?1:.3}"><rect x="${c}" y="${r}" width="6" height="6" fill="${COL[p]}"/><rect x="${c+.7}" y="${r+.7}" width="4.6" height="4.6" rx=".5" fill="${T.inner}"/>`;
-    s+=`<g transform="translate(${c+2.25},${r+2.25}) scale(${1.5/24})"><path d="${EMB[p]}" fill="${COL[p]}" opacity=".5"/></g>`;
+    if(OPTS.cb)s+=`<g transform="translate(${c+3},${r+3}) rotate(${-90*ROT()}) translate(-.75,-.75) scale(${1.5/24})"><path d="${EMB[p]}" fill="${COL[p]}" opacity=".5"/></g>`;
     SPOT.forEach(([a,b])=>s+=`<circle cx="${c+b}" cy="${r+a}" r=".62" fill="${COL[p]}" opacity=".35"/>`);
     s+='</g>';
   });
@@ -441,7 +495,7 @@ function drawBoard(){
   L.HOME.forEach((f,p)=>{for(let k=0;k<5;k++){const[r,c]=f(k);s+=cell(r,c,COL[p])}});
   L.SAFE.forEach(g=>{const[r,c]=L.TRACK[g];s+=star(c+.5,r+.5,L.START.includes(g)?'#ffffffb0':T.star)});
   s+=`<polygon points="6,6 6,9 7.5,7.5" fill="${COL[0]}"/><polygon points="6,6 9,6 7.5,7.5" fill="${COL[1]}"/><polygon points="9,6 9,9 7.5,7.5" fill="${COL[2]}"/><polygon points="6,9 9,9 7.5,7.5" fill="${COL[3]}"/>`;
-  $('bsvg').innerHTML=s;
+  $('bsvg').innerHTML=`<g transform="rotate(${90*ROT()} 7.5 7.5)">${s}</g>`;
 }
 function cpos(p,pos,k){
   if(pos<0){const[br,bc]=L.BASE[p],o=SPOT[k];return{y:br+o[0],x:bc+o[1]}}
@@ -479,7 +533,7 @@ function renderPieces(){
   const hl=highlight();
   V.players.forEach((P,p)=>{if(!L.isOn(P))return;P.pcs.forEach((pos,k)=>{
     const el=pieceEl[p][k];if(!el)return;const id=p+'_'+k,c=cpos(p,pos,k),o=off[id]||[0,0];
-    el.style.left=((c.x+o[0])/15*100)+'%';el.style.top=((c.y+o[1])/15*100)+'%';
+    const q=RT(c.x+o[0],c.y+o[1]);el.style.left=(q.x/15*100)+'%';el.style.top=(q.y/15*100)+'%';
     el.classList.toggle('done',pos>=L.LAST);el.classList.toggle('mini',!!off[id]);
     el.classList.toggle('can',hl.has(id));el.classList.toggle('sh',!!P.shield[k]);el.classList.toggle('fz',P.fz.includes(k));el.classList.toggle('cur',p===V.turn);
   })});
@@ -494,7 +548,7 @@ function renderPieces(){
         at[pv.to]={pv,ks:[a.piece]};
       }
       for(const {pv,ks} of Object.values(at)){
-        const c=cpos(S.turn,pv.to,ks[0]);
+        const c0=cpos(S.turn,pv.to,ks[0]),c=RT(c0.x,c0.y);
         const b=pv.capture.length?['cap','×','captura']:pv.home?['home','✓','chega em casa']:pv.chest?['chest',CHEST,'pega um baú']:pv.danger?['dng','!','fica em perigo']:(pv.safe||pv.lane)?['safe','★','fica seguro']:null;
         html+=`<button class="dest" data-ks="${ks.join(',')}" style="left:${c.x/15*100}%;top:${c.y/15*100}%;--pc:${COL[S.turn]}" aria-label="Mover para cá${b?', '+b[2]:''}">${b?`<b class="${b[0]}">${b[1]}</b>`:''}</button>`;
       }
@@ -502,11 +556,12 @@ function renderPieces(){
     de.innerHTML=html;
   }
   const ch=$('chests');
-  if(ch)ch.innerHTML=V.chests.map(g=>{const[r,c]=L.TRACK[g];return`<div class="chest" style="left:${(c+.5)/15*100}%;top:${(r+.5)/15*100}%">${CHEST}</div>`}).join('');
+  if(ch)ch.innerHTML=V.chests.map(g=>{const[r,c]=L.TRACK[g],q=RT(c+.5,r+.5);return`<div class="chest" style="left:${q.x/15*100}%;top:${q.y/15*100}%">${CHEST}</div>`}).join('');
+  renderNames(V);
 }
 function hop(p,k){const el=pieceEl[p][k];if(!el)return;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}
-function burst(x,y,color){
-  const Ly=$('layer');
+function burst(x0,y0,color){
+  const Ly=$('layer'),{x,y}=RT(x0,y0);
   for(let i=0;i<16;i++){const d=document.createElement('div');d.className='pt';const a=Math.random()*Math.PI*2,r=30+Math.random()*50;
     d.style.cssText=`left:${x/15*100}%;top:${y/15*100}%;--pc:${i%3?color:'#fff'};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;
     Ly.appendChild(d);setTimeout(()=>d.remove(),800)}
@@ -537,6 +592,7 @@ async function spin(v){
 const mine=()=>!!S&&S.phase!=='over'&&(NET.on?S.turn===NET.seat:L.cur(S).type==='human');
 async function act(a){
   if(busy||!S||S.phase==='over')return;
+  decideAt=0;
   if(NET.on){
     if(!mine()||NET.wait||!L.isLegal(S,a))return;
     const done={roll:'roll',move:'move',card:'card',pass:'stuck'}[a.type];if(done)seeTip(done);
@@ -602,11 +658,19 @@ function schedule(){
   if(NET.on&&!mine())return;
   if(P.type==='bot'){sleep(S.phase==='roll'?650:450).then(()=>act(botAction(S,rng,{level:OPTS.level})));return}
   // Humano: se todas as jogadas possíveis levam ao mesmo lugar (uma peça só, ou várias saindo da base),
-  // a peça anda sozinha. Com Re-rolar na mão, espera um pouco pra dar tempo de trocar o dado.
+  // a peça anda sozinha. Com Re-rolar na mão, nunca anda sozinha: a pessoa escolhe entre andar e re-rolar.
   if(S.phase==='move'&&!S.stuck&&!(OPTS.tips&&!seen.has('move'))){
-    const mv=L.legalActions(S).filter(a=>a.type==='move');
+    const lg=L.legalActions(S),mv=lg.filter(a=>a.type==='move');
+    if(lg.some(a=>a.card==='reroll')){
+      // escolha entre andar e re-rolar: 5 s; sem escolha, anda com a melhor peça (no online quem conta o tempo é o servidor)
+      if(mv.length&&!NET.on){
+        const n=actN,g=GID;decideAt=Date.now()+5000;render();
+        setTimeout(()=>{if(g===GID&&actN===n&&!busy&&!sel&&mine()&&S.phase==='move'){decideAt=0;act(botAction(S,rng,{uses:[]}))}},5000);
+      }
+      return;
+    }
     if(mv.length&&new Set(mv.map(a=>L.preview(S,a.piece).to)).size===1){
-      const a=mv[0],n=actN,wait=L.cur(S).cards.includes('reroll')?1300:350;
+      const a=mv[0],n=actN,wait=350;
       autoMove=true;render();
       sleep(wait).then(()=>{if(actN===n&&!busy&&!sel)act(a);else{autoMove=false;render()}});
     }
@@ -680,6 +744,7 @@ async function netRun(){
     const m=NET.q.shift(),g=GID;
     D=L.clone(S);S=m.state;NET.wait=false;busy=true;
     renderPieces();progress(m.events);
+    if(m.by==='decide'&&m.events[0])log(`${nm(m.events[0].p)} não escolheu a tempo e a peça andou`,m.events[0].p);
     if(m.by==='timeout'&&m.events[0])log(`${nm(m.events[0].p)} demorou e o jogo jogou por ele`,m.events[0].p);
     if(m.by==='away'&&m.events[0])log(`${nm(m.events[0].p)} está fora; o jogo jogou por ele`,m.events[0].p);
     await play(m.events,g);
@@ -724,6 +789,7 @@ async function verifyFair(m){
 }
 setInterval(()=>{
   const el=$('tmr');
+  if(!NET.on&&decideAt&&S&&S.phase==='move'){const sec=Math.max(0,Math.ceil((decideAt-Date.now())/1000));el.classList.remove('hidden');el.textContent=`Anda sozinho em ${sec} s`;return}
   if(!NET.on||!S||S.phase==='over'||!NET.deadline||S.players[S.turn].type!=='human'){el.classList.add('hidden');return}
   const sec=Math.max(0,Math.ceil((NET.deadline-Date.now())/1000));
   el.classList.remove('hidden');el.textContent=mine()?`Sua vez · ${sec} s`:`${nm(S.turn)} tem ${sec} s`;
@@ -748,6 +814,7 @@ function applyLook(){
   document.documentElement.dataset.board=PROF.equip.board;
   $('cube').style.setProperty('--dface',Dc.f);$('cube').style.setProperty('--dpip',Dc.p);
   document.documentElement.classList.toggle('calm',!!OPTS.calm);
+  document.documentElement.classList.toggle('cb',!!OPTS.cb);document.querySelectorAll('.cbx').forEach(x=>x.checked=!!OPTS.cb);
   drawBoard();
 }
 function renderProf(){
@@ -780,7 +847,8 @@ function render(){
   else if(sel==='shield')h='Toque na peça que vai ganhar o escudo.';
   else if(sel==='freeze')h='Escolha quem vai perder a próxima vez (ou toque de novo na carta pra cancelar).';
   else if(S.phase==='roll')h=S.turbo?`Turbo ativo: a próxima jogada anda +${L.TURBO}. Toque no dado.`:(fine?'Toque no dado ou aperte espaço.':'Toque no dado.');
-  else if(S.phase==='move'&&autoMove)h=`Tirou ${S.die}. Só tem uma jogada: andando sozinho…${L.cur(S).cards.includes('reroll')?' (toque em Re-rolar se quiser trocar o dado)':''}`;
+  else if(S.phase==='move'&&autoMove)h=`Tirou ${S.die}. Só tem uma jogada: andando sozinho…`;
+  else if(S.phase==='move'&&!S.stuck&&human&&lg.some(a=>a.card==='reroll'))h=`Tirou ${S.die}${S.turbo?` (+${L.TURBO} de Turbo)`:''}. Toque na peça pra andar, ou use o Re-rolar${mobile()?' (em Cartas)':''}. Sem escolha, a peça anda sozinha.`;
   else if(S.phase==='move')h=S.stuck?`Tirou ${S.die} e não tem jogada. Use uma carta ou passe.`:`Tirou ${S.die}${S.turbo?` (+${L.TURBO} de Turbo)`:''}. Escolha uma peça.`;
   $('hint').textContent=h;
   const canRoll=human&&!busy&&S.phase==='roll';
@@ -810,15 +878,24 @@ function render(){
   renderFeed();
   setNewLabel();
   const who=reactor();
-  $('reacts').innerHTML=who<0?'':REACTS.map(t=>`<button data-r="${esc(t)}" style="border:2px solid ${COL[who]}">${esc(t)}</button>`).join('');
+  $('reacts').innerHTML=who<0?'':REACTS.map(t=>`<button data-r="${esc(t)}" style="border:2px solid ${COL[who]}"><span aria-hidden="true">${REMO[t][0]}</span> ${esc(t)}</button>`).join('');
   coach();
 }
 // Quem reage pelos botões: quem está jogando, ou a primeira pessoa da mesa quando é vez de bot
 function reactor(){if(!S)return -1;if(NET.on)return NET.seat;if(L.cur(S).type==='human')return S.turn;return S.players.findIndex(P=>P.type==='human')}
+// Carinhas de cada reação: uma grande que pula no meio da base e algumas pequenas que sobem
+const REMO={'Haha!':['😂','🤣','😆'],'Boa!':['👏','🔥','😎'],'Foi mal':['😅','🙈','😬'],'Volta aqui!':['😤','🏃','💨'],'Que sorte…':['🍀','🤑','✨'],'Grrr':['😡','👿','💢'],'Hmpf.':['😒','🙄','😑']};
 function bubble(p,t){
-  const[r,c]=L.BASE[p],el=document.createElement('div');
-  el.className='bubble';el.textContent=t;el.style.cssText=`left:${(c+3)/15*100}%;top:${(r+2.3)/15*100}%;--pc:${COL[p]}`;
+  reactSound(t);
+  const[r,c]=L.BASE[p],q=RT(c+3,r+3),el=document.createElement('div'),em=REMO[t];
+  el.className='bubble';el.textContent=em?`${em[0]} ${t}`:t;el.style.cssText=`left:${q.x/15*100}%;top:${(q.y-.7)/15*100}%;--pc:${COL[p]}`;
   $('layer').appendChild(el);setTimeout(()=>el.remove(),2700);
+  if(!em)return;
+  const big=document.createElement('div');big.className='emo big';big.textContent=em[0];big.style.cssText=`left:${q.x/15*100}%;top:${(q.y+.6)/15*100}%`;
+  $('layer').appendChild(big);setTimeout(()=>big.remove(),1900);
+  for(let i=0;i<5;i++){const s=document.createElement('div');s.className='emo';s.textContent=em[i%em.length];
+    s.style.cssText=`left:${(q.x+(Math.random()*2.6-1.3))/15*100}%;top:${(q.y+.8)/15*100}%;--dx:${(Math.random()*40-20).toFixed(0)}px;--rt:${(Math.random()*50-25).toFixed(0)}deg;animation-delay:${(i*.12).toFixed(2)}s`;
+    $('layer').appendChild(s);setTimeout(()=>s.remove(),2300)}
 }
 function seeTip(id){if(!seen.has(id)){seen.add(id);store.set('tips',[...seen])}}
 function coach(){
@@ -908,11 +985,17 @@ const inGame=()=>!!S&&S.phase!=='over';
 function setNewLabel(){const ig=inGame();$('newg').querySelector('.l1').textContent=ig?'Menu':'Nova partida';$('newg').querySelector('.l2').textContent=ig?'Menu':'Nova'}
 function openMenu(){
   $('menuinfo').textContent=NET.on?`Sala ${NET.code} · ${modeName(S)}. Se você sair, o jogo joga por você até a partida acabar.`:`Modo ${modeName(S)}. Começar outra partida abre a montagem; esta só é trocada quando você tocar em Jogar.`;
+  renderCorners();
   $('mNew').classList.toggle('hidden',NET.on);$('mLeave').classList.toggle('hidden',!NET.on);
   $('mLeave').textContent='Sair da sala';$('mConfirm').textContent='';delete $('mLeave').dataset.sure;
   $('menu').classList.remove('hidden');
 }
 $('newg').addEventListener('click',()=>{if(inGame())openMenu();else openSetup()});
+function renderCorners(){
+  const me=mySeat(),cur=me<0?-1:(me+ROT())%4;
+  $('mCorners').innerHTML=CORNERS.map((t,i)=>`<button data-c="${i}" aria-pressed="${i===cur}" style="--pc:${me<0?'#999':COL[me]}"><i class="c${i}"></i>${t}</button>`).join('');
+}
+$('mCorners').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;OPTS.corner=+b.dataset.c;store.set('opts',OPTS);drawBoard();renderPieces();renderCorners()});
 $('mResume').addEventListener('click',()=>$('menu').classList.add('hidden'));
 $('menu').addEventListener('click',e=>{if(e.target.id==='menu')$('menu').classList.add('hidden')});
 $('mNew').addEventListener('click',()=>{$('menu').classList.add('hidden');openSetup()});
@@ -947,6 +1030,7 @@ $('prof').addEventListener('click',e=>{
   PROF={...PROF,equip:{...PROF.equip,[t]:id}};store.set('profile',PROF);applyLook();renderProf();
 });
 $('calm').addEventListener('change',e=>{OPTS.calm=e.target.checked;store.set('opts',OPTS);applyLook()});
+document.querySelectorAll('.cbx').forEach(x=>x.addEventListener('change',e=>{OPTS.cb=e.target.checked;store.set('opts',OPTS);applyLook();render();if(NET.room&&!$('lobby').classList.contains('hidden'))showLobby()}));
 $('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Mudo':'Som';$('mute').setAttribute('aria-pressed',String(muted))});
 $('dice').addEventListener('click',()=>{ac()?.resume?.();if(mine())act({type:'roll'})});
 $('pass').addEventListener('click',()=>act({type:'pass'}));
@@ -977,7 +1061,7 @@ $('reacts').addEventListener('click',e=>{
   const now=Date.now();if(now-reactT<1200)return;reactT=now;
   const p=reactor();if(p<0)return;
   if(NET.on){netSend({t:'react',text:b.dataset.r});seeTip('react');if(tipNow==='react')coach();closeSheet('reactbox');return}
-  bubble(p,b.dataset.r);tone(700,.1,'triangle',.08);seeTip('react');if(tipNow==='react')coach();closeSheet('reactbox');
+  bubble(p,b.dataset.r);seeTip('react');if(tipNow==='react')coach();closeSheet('reactbox');
   // às vezes um bot responde
   const bots=L.active(S).filter(q=>S.players[q].type==='bot');
   if(bots.length&&Math.random()<.35)setTimeout(()=>bubble(pickR(bots),pickR(['Hmpf.','Haha!','Veremos…','Calma aí!'])),900);

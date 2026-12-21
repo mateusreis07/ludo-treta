@@ -16,6 +16,7 @@ import { botAction } from '../ai.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = +process.env.PORT || 8080;
 const TURN_MS = +process.env.TURN_MS || 10000;     // tempo de cada jogada de uma pessoa (10 s)
+const DECIDE_MS = +process.env.DECIDE_MS || 5000;  // tempo para decidir entre andar e usar o Re-rolar
 const PACE = +process.env.BOT_PACE || 1;            // 1 = ritmo normal (testes usam menos)
 const AWAY_MS = 3000 * PACE;                        // pessoa desconectada: bot joga por ela depois disso
 const BOT_MS = { roll: 900 * PACE, move: 650 * PACE };
@@ -97,14 +98,17 @@ function tick(r) {
   const isBot = r.S.players[S.turn].type === 'bot';
   const away = !isBot && !r.socks.has(x.pid);
   const auto = !isBot && r.autoSeat === S.turn;   // estourou o tempo nesta vez: o resto é automático
-  const ms = isBot || auto ? BOT_MS[S.phase] || 800 : away ? AWAY_MS : TURN_MS;
+  // escolha entre andar e usar o Re-rolar: 5 s; se não escolher, anda (sem marcar a pessoa como ausente)
+  const lg = !isBot && !away && !auto && S.phase === 'move' ? L.legalActions(S) : [];
+  const decide = lg.some(a => a.card === 'reroll') && lg.some(a => a.type === 'move');
+  const ms = isBot || auto ? BOT_MS[S.phase] || 800 : away ? AWAY_MS : decide ? Math.min(TURN_MS, DECIDE_MS) : TURN_MS;
   r.deadline = Date.now() + ms;
   r.timer = setTimeout(() => {
     if (r.phase !== 'play' || r.S !== S) return;
     // jogando por uma pessoa (tempo esgotado ou fora), o jogo só rola e anda: não gasta as cartas dela
     const a = botAction(S, Math.random, isBot ? { level: r.level } : { level: 'medium', uses: [] });
-    if (!isBot && !away && !auto) r.autoSeat = S.turn;
-    apply(r, a, isBot ? 'bot' : away ? 'away' : auto ? 'auto' : 'timeout');
+    if (!isBot && !away && !auto && !decide) r.autoSeat = S.turn;
+    apply(r, a, isBot ? 'bot' : away ? 'away' : auto ? 'auto' : decide ? 'decide' : 'timeout');
   }, ms);
 }
 
@@ -113,6 +117,7 @@ function apply(r, a, by) {
   try { res = L.apply(r.S, a, r.rng); } catch (e) { return false; }
   r.log.push(a);
   if (by === 'you' || res.state.turn !== r.autoSeat) r.autoSeat = -1;
+  if (by === 'decide') r.autoSeat = -1;
   r.S = res.state;
   r.last = Date.now();
   tick(r);
@@ -259,4 +264,4 @@ setInterval(() => {
 }, 60000).unref();
 
 if (process.env.NODE_ENV !== 'test') server.listen(PORT, () => console.log(`Ludo Arena no ar na porta ${PORT}`));
-export { server, rooms };
+export { server, rooms, tick };
