@@ -146,12 +146,13 @@ export function clone(s) {
   };
 }
 
-export function createGame({ players, mode: m = 'quick', rng }) {
+// powers: liga os baús de poder (cartas, baús e vingança). Desligado = ludo puro.
+export function createGame({ players, mode: m = 'quick', rng, powers = true }) {
   if (!MODES[m]) throw new Error('Modo desconhecido: ' + m);
   if (!Array.isArray(players) || players.length !== 4) throw new Error('São 4 lugares (use type "off" para vazio)');
   const M = MODES[m];
   const s = {
-    v: 1, mode: m,
+    v: 1, mode: m, powers: !!powers,
     players: players.map(c => ({
       name: String(c.name || '').slice(0, 20), type: c.type,
       pcs: [0, 1, 2, 3].map(k => (k < M.startOut && c.type !== 'off' ? 0 : -1)),
@@ -163,8 +164,10 @@ export function createGame({ players, mode: m = 'quick', rng }) {
   const on = active(s);
   if (on.length < 2) throw new Error('Precisa de pelo menos 2 jogadores');
   s.turn = on[0];
-  for (let i = 0; i < CHESTS; i++) spawnChest(s, rng);
-  for (const q of on) s.players[q].cards.push(pick(rng, CARDS));
+  if (s.powers) {
+    for (let i = 0; i < CHESTS; i++) spawnChest(s, rng);
+    for (const q of on) s.players[q].cards.push(pick(rng, CARDS));
+  }
   return s;
 }
 
@@ -262,6 +265,7 @@ function useCard(s, ev, rng, a) {
 }
 
 function giveCard(s, ev, rng, q, why) {
+  if (s.powers === false) return;
   const Q = s.players[q];
   if (Q.cards.length >= HAND) { ev.push({ t: 'handFull', p: q, why }); return; }
   const c = pick(rng, CARDS);
@@ -270,6 +274,7 @@ function giveCard(s, ev, rng, q, why) {
 }
 
 function spawnChest(s, rng) {
+  if (s.powers === false) return;
   const busy = new Set();
   for (const q of active(s)) s.players[q].pcs.forEach(x => { if (onTrack(x)) busy.add(glob(q, x)); });
   const free = [];

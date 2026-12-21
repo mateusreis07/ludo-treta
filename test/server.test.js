@@ -78,7 +78,25 @@ test('partida online completa: sala, entrada por código, bot, tempo esgotado e 
   b2.send({ t: 'hello', code: joined.code, pid: pidB });
   const sync = await b2.wait(m => m.t === 'sync');
   assert.equal(sync.state.winner, S.winner);
-  a.ws.close(); b2.ws.close();
+  // recarregou e perdeu o identificador: entra de novo com o código e o mesmo nome e volta pro lugar
+  b2.ws.close();
+  await new Promise(r => setTimeout(r, 100));
+  const b3 = await client();
+  b3.send({ t: 'join', code: joined.code, name: 'beto' });
+  const back = await b3.wait(m => m.t === 'room');
+  assert.equal(back.seat, 1, 'voltou para o lugar do Beto');
+  await b3.wait(m => m.t === 'sync');
+  // nome diferente, mas é a única vaga de alguém que caiu: também volta
+  b3.ws.close();
+  await new Promise(r => setTimeout(r, 100));
+  const b4 = await client();
+  b4.send({ t: 'join', code: joined.code, name: 'Outro nome' });
+  assert.equal((await b4.wait(m => m.t === 'room')).seat, 1);
+  // sala sem ninguém fora: quem chega depois não entra
+  const c = await client();
+  c.send({ t: 'join', code: joined.code, name: 'Zé' });
+  assert.match((await c.wait(m => m.t === 'error')).msg, /já começou/);
+  a.ws.close(); b4.ws.close(); c.ws.close();
   await new Promise(r => setTimeout(r, 100));
   assert.ok(rooms.size <= 1);
   server.close();

@@ -10,7 +10,7 @@ Ludo com dado justo e cartas que só se ganham jogando. Dá pra jogar no mesmo a
 | `rules.js` | Regras do jogo, sem tela. Usado pela página, pelo servidor e pelos testes |
 | `ai.js` | Bots (fácil, médio, difícil) |
 | `progress.js` | Perfil, conquistas e visuais (guardados no aparelho) |
-| `server/server.js` | Servidor online: salas por código, bots, 30 s por jogada, dado verificável |
+| `server/server.js` | Servidor online: salas por código, bots, 10 s por jogada, dado verificável |
 | `test/` | Testes automáticos (`npm test`) |
 | `sim/` | Simuladores de equilíbrio (`npm run balance`, `npm run levels`) |
 | `render.yaml` | Configuração pronta para o Render |
@@ -29,7 +29,8 @@ Ludo com dado justo e cartas que só se ganham jogando. Dá pra jogar no mesmo a
 ## Como o online funciona
 
 - O servidor roda as mesmas regras (`rules.js`) e é quem rola o dado; o celular só manda a jogada escolhida.
-- Cada pessoa tem 30 segundos por jogada. Se o tempo acabar, ou se a pessoa cair, o jogo joga por ela e segue.
+- Cada pessoa tem 10 segundos por jogada. Se o tempo acabar, o jogo completa sozinho o resto daquela vez (só rola e anda, sem gastar cartas); se a pessoa cair, o jogo joga por ela até ela voltar.
+- Opção de baús de poder: pode ser ligada ou desligada em qualquer modo (Clássico ou Rápido).
 - **Dado verificável:** no começo o servidor mostra um código lacrado (SHA-256 da semente do dado). No fim, revela a semente e a lista de jogadas; o navegador de cada jogador refaz a partida inteira e confere se deu exatamente igual.
 - Reações são só as prontas (sem chat livre).
 

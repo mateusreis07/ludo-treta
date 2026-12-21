@@ -83,12 +83,13 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 32px;display:grid;gap:20px;
 @keyframes bub{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}10%{opacity:1;transform:translate(-50%,-100%) scale(1.05)}85%{opacity:1;transform:translate(-50%,-100%) scale(1)}100%{opacity:0;transform:translate(-50%,-115%)}}
 .pt{position:absolute;width:1.3%;aspect-ratio:1;border-radius:50%;background:var(--pc);transform:translate(-50%,-50%);animation:pt .75s ease-out forwards;z-index:15;pointer-events:none}
 @keyframes pt{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
-#banner{position:absolute;left:50%;top:50%;opacity:0;pointer-events:none;font-weight:800;font-size:clamp(24px,5.5vw,46px);line-height:1.1;color:#161616;background:var(--bc,#fff);padding:6px 22px;border-radius:14px;box-shadow:0 8px 0 #0005;z-index:20;white-space:nowrap;transform:translate(-50%,-50%)}
-#banner.show{animation:pop 1.2s ease forwards}
+#banner{position:absolute;left:50%;top:50%;opacity:0;pointer-events:none;font-weight:600;font-size:clamp(17px,3.6vw,30px);line-height:1.2;color:#161616;background:var(--bc,#fff);padding:8px 18px;border-radius:14px;box-shadow:0 8px 0 #0005;z-index:20;width:max-content;max-width:86%;text-align:center;transform:translate(-50%,-50%)}
+#banner b{font-weight:800}
+#banner.show{animation:pop 2.2s ease forwards}
 .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 .calm #banner.show{opacity:1}
 @media (prefers-reduced-motion:reduce){#banner.show{opacity:1}}
-@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-6deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(-3deg)}75%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-62%) scale(1) rotate(-3deg)}}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-4deg)}8%{opacity:1;transform:translate(-50%,-50%) scale(1.06) rotate(-2deg)}85%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-2deg)}100%{opacity:0;transform:translate(-50%,-60%) scale(1) rotate(-2deg)}}
 </style>
 <main>
 <section>
@@ -213,6 +214,9 @@ aside{display:grid;gap:14px}
 .lbseats button{grid-row:span 2;grid-column:3;min-height:40px;border-radius:10px;border:2px solid #1b2426;padding:0 10px;font-weight:700;font-size:14px}
 .wfair{font-size:14px;line-height:1.35;background:#e9f7ee;border-radius:12px;padding:8px 12px;margin:-6px 0 14px}
 .tmr{font-size:13px;font-weight:800;margin-top:2px}
+.feat.off li:not(:last-child){opacity:.4}
+.nopw{display:none!important}
+.chk.pw{margin-top:4px;font-size:17px}
 .chk{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px}.chk input{width:22px;height:22px;accent-color:#1b2426}
 .seat{display:grid;grid-template-columns:22px minmax(0,1fr) 116px;gap:10px;align-items:center;margin-bottom:8px}
 .seat i{width:22px;height:22px;border-radius:50%;border:2px solid #0003}
@@ -253,7 +257,7 @@ aside{display:grid;gap:14px}
 </style>
 <div id="setup" class="modal">
   <div class="dlg">
-    <h2>Monte a partida</h2>
+    <div class="ph"><h2>Monte a partida</h2><button id="setupx" class="go alt sm hidden">Voltar ao jogo</button></div>
     <div class="tabs" role="tablist"><button id="tabLocal" role="tab" aria-selected="true">Neste aparelho</button><button id="tabOnline" role="tab" aria-selected="false">Online com amigos</button></div>
     <div id="pLocal">
       <p>Joguem no mesmo aparelho, passando a vez, ou completem a mesa com bots.</p>
@@ -263,12 +267,13 @@ aside{display:grid;gap:14px}
       <p>Cada um joga no próprio celular. Crie uma sala e mande o link pros amigos, ou entre com o código que você recebeu.</p>
       <label class="mrow">Seu nome<input id="onName" maxlength="14" autocomplete="nickname"></label>
     </div>
-    <label class="mrow">Modo<select id="mode"><option value="quick">Rápido · uns 10 min com 4 jogadores</option><option value="classic">Clássico · uns 20 min com 4 jogadores</option></select></label>
+    <label class="mrow">Modo<select id="mode"><option value="classic">Clássico · uns 20 min com 4 jogadores</option><option value="quick">Rápido · uns 10 min com 4 jogadores</option></select></label>
     <p class="modeinfo" id="modeinfo"></p>
     <label class="mrow">Bots<select id="level"><option value="easy">Fácil · bom pra aprender</option><option value="medium">Médio</option><option value="hard">Difícil · calcula o risco de cada casa</option></select></label>
     <label class="mrow">Ritmo<select id="speed"><option value="1">Normal</option><option value="0.55">Rápido</option><option value="0.3">Muito rápido</option></select></label>
     <label class="chk"><input type="checkbox" id="tipson"> Dicas pra quem está começando</label>
-    <ul class="feat">
+    <label class="chk pw"><input type="checkbox" id="powers"> Jogar com baús de poder</label>
+    <ul class="feat" id="pwlist">
       <li style="--k:#ffc531"><b>Baús no tabuleiro:</b> pare em cima de um e ganhe uma carta de poder. Ninguém compra carta.</li>
       <li style="--k:#ff5a4e"><b>Vingança:</b> teve uma peça capturada? Você ganha uma carta pra reagir.</li>
       <li style="--k:#8ef0b5"><b>Cartas:</b> Escudo, Turbo (+3, ativado antes de rolar), Re-rolar e Congelar (você escolhe quem perde a vez). Máximo de 3 na mão. As quatro foram equilibradas em 200 mil partidas simuladas.</li>
@@ -282,6 +287,16 @@ aside{display:grid;gap:14px}
     </div>
   </div>
 </div>
+<div id="menu" class="modal hidden" role="dialog" aria-label="Menu da partida">
+  <div class="dlg">
+    <h2>Partida em andamento</h2>
+    <p id="menuinfo" class="pnote"></p>
+    <button class="go" id="mResume">Continuar jogando</button>
+    <button class="go alt" id="mNew">Começar outra partida</button>
+    <button class="go alt" id="mLeave">Sair da sala</button>
+    <p id="mConfirm" class="err2"></p>
+  </div>
+</div>
 <div id="lobby" class="modal hidden">
   <div class="dlg">
     <h2>Sala <span id="lbCode"></span></h2>
@@ -289,7 +304,8 @@ aside{display:grid;gap:14px}
     <div class="share"><input id="lbLink" readonly aria-label="Link da sala"><button id="lbCopy" class="go sm">Copiar</button></div>
     <a id="lbWa" class="go wa" target="_blank" rel="noopener">Mandar no WhatsApp</a>
     <ul id="lbSeats" class="lbseats"></ul>
-    <label class="mrow">Modo<select id="lbMode"><option value="quick">Rápido · uns 10 min</option><option value="classic">Clássico · uns 20 min</option></select></label>
+    <label class="mrow">Modo<select id="lbMode"><option value="classic">Clássico · uns 20 min</option><option value="quick">Rápido · uns 10 min</option></select></label>
+    <label class="chk"><input type="checkbox" id="lbPowers"> Baús de poder (cartas Escudo, Turbo, Re-rolar e Congelar)</label>
     <p class="modeinfo" id="lbModeinfo"></p>
     <label class="mrow">Bots<select id="lbLevel"><option value="easy">Fácil</option><option value="medium">Médio</option><option value="hard">Difícil</option></select></label>
     <p id="lbErr" class="err2"></p>
@@ -372,7 +388,7 @@ const pickR=a=>a[Math.floor(Math.random()*a.length)];
 let S=null,D=null,feed=[],sel=null,busy=false,GID=0,actN=0,autoMove=false,muted=false,AC=null,rx=0,ry=0,pieceEl=[],tipT=0,tipNow=null,pendingTip=null,reactT=0;
 // Preferências e dicas já vistas ficam só neste aparelho
 const store={get(k,d){try{const v=localStorage.getItem('ludoArena.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ludoArena.'+k,JSON.stringify(v))}catch(e){}}};
-const OPTS=Object.assign({level:'medium',speed:1,tips:true,calm:false},store.get('opts',{}));
+const OPTS=Object.assign({level:'medium',speed:1,tips:true,calm:false,powers:true},store.get('opts',{}));
 let PROF=G.normalize(store.get('profile',null)),MATCH=G.newMatch(-1);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const seen=new Set(store.get('tips',[]));
@@ -495,7 +511,10 @@ function burst(x,y,color){
     d.style.cssText=`left:${x/15*100}%;top:${y/15*100}%;--pc:${i%3?color:'#fff'};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px`;
     Ly.appendChild(d);setTimeout(()=>d.remove(),800)}
 }
-let banT=0,tipsReset=false;function banner(t,p){const b=$('banner');b.textContent=t;b.style.setProperty('--bc',COL[p]);b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(banT);banT=setTimeout(()=>b.classList.remove('show'),1250)}
+let banT=0,tipsReset=false;function banner(t,p){say(esc(t),p)}
+// Aviso grande no meio do tabuleiro; html já com os nomes escapados
+function say(html,p){const b=$('banner');b.innerHTML=html;b.style.setProperty('--bc',COL[p]);b.classList.remove('show');void b.offsetWidth;b.classList.add('show');clearTimeout(banT);banT=setTimeout(()=>b.classList.remove('show'),2250)}
+const B=p=>`<b>${esc(S.players[p].name)}</b>`;
 function shake(){const b=$('board');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
 
 /* ---------- dado ---------- */
@@ -539,7 +558,7 @@ async function play(evs,g){
     const P=e.p!=null?S.players[e.p]:null,n=P?P.name:'';
     switch(e.t){
       case 'roll':sfx('roll');await spin(e.v);D.die=e.v;if(e.turbo)log(`${n} tirou ${e.v} com Turbo ativo`,e.p);break;
-      case 'threeSixes':banner('Três 6! Passou',e.p);log(`${n} tirou três 6 seguidos e passou a vez`,e.p);await sleep(900);break;
+      case 'threeSixes':say(`${B(e.p)} tirou três 6 e passou a vez`,e.p);log(`${n} tirou três 6 seguidos e passou a vez`,e.p);await sleep(900);break;
       case 'noMove':log(`${n} tirou ${e.v} e não tem jogada`,e.p);renderFeed();await sleep(800);break;
       case 'pass':log(`${n} passou a vez`,e.p);break;
       case 'enter':D.players[e.p].pcs[e.k]=0;sfx('out');renderPieces();hop(e.p,e.k);log(`${n} colocou uma peça em jogo`,e.p);await sleep(300);break;
@@ -547,28 +566,29 @@ async function play(evs,g){
         if(e.turbo)log(`Turbo: ${e.to-e.from-L.TURBO}+${L.TURBO} = ${e.to-e.from} casas`,e.p);
         for(let x=e.from+1;x<=e.to;x++){D.players[e.p].pcs[e.k]=x;sfx('step');renderPieces();hop(e.p,e.k);await sleep(160)}
         break;
-      case 'home':sfx('home');banner('Chegou em casa!',e.p);log(`${n} levou uma peça pra casa`,e.p);await sleep(250);break;
-      case 'blocked':sfx('block');banner('Escudo!',e.p);log('Um escudo segurou o ataque!',e.p);await sleep(400);break;
+      case 'home':sfx('home');say(`${B(e.p)} levou uma peça pra casa!`,e.p);log(`${n} levou uma peça pra casa`,e.p);await sleep(250);break;
+      case 'blocked':{sfx('block');const vs=[...new Set(e.by.map(v=>v[0]))];say(`O escudo de ${vs.map(B).join(' e ')} segurou o ataque de ${B(e.p)}`,vs[0]);log(`O escudo de ${vs.map(nm).join(' e ')} segurou o ataque de ${n}`,vs[0]);await sleep(900);break;}
       case 'capture':{
-        const c=cpos(e.p,D.players[e.p].pcs[e.k],e.k);burst(c.x,c.y,COL[e.victims[0][0]]);shake();sfx('cap');banner('Capturou!',e.p);
+        const c=cpos(e.p,D.players[e.p].pcs[e.k],e.k);burst(c.x,c.y,COL[e.victims[0][0]]);shake();sfx('cap');say(`${B(e.p)} capturou ${[...new Set(e.victims.map(v=>v[0]))].map(B).join(' e ')}`,e.p);
         for(const[q,qk]of e.victims){const el=pieceEl[q][qk];if(el){el.classList.add('fly');setTimeout(()=>el.classList.remove('fly'),650)}D.players[q].pcs[qk]=-1;D.players[q].fz=D.players[q].fz.filter(x=>x!==qk)}
         renderPieces();
         log(`${n} capturou ${[...new Set(e.victims.map(v=>nm(v[0])))].join(' e ')}`,e.p);
         if(P.type==='bot'){const t=pickR(CH[e.p].taunt);log(`${n}: ${t}`,e.p);bubble(e.p,t)}
-        await sleep(450);break;}
-      case 'chest':sfx('chest');banner('Baú!',e.p);break;
-      case 'card':log(`${n} ganhou a carta ${KINDS[e.card].n} ${e.why==='chest'?'num baú':'de vingança'}`,e.p);if(e.why==='revenge'){if(P.type==='bot'){const t=pickR(CH[e.p].sore);log(`${n}: ${t}`,e.p);bubble(e.p,t)}else pendingTip='revenge'}break;
-      case 'handFull':log(`${n} está com a mão cheia e não ganhou carta`,e.p);break;
+        await sleep(900);break;}
+      case 'chest':sfx('chest');break;
+      case 'card':say(e.why==='chest'?`${B(e.p)} abriu um baú e ganhou <b>${KINDS[e.card].n}</b>`:`${B(e.p)} ganhou <b>${KINDS[e.card].n}</b> de vingança`,e.p);await sleep(700);
+        log(`${n} ganhou a carta ${KINDS[e.card].n} ${e.why==='chest'?'num baú':'de vingança'}`,e.p);if(e.why==='revenge'){if(P.type==='bot'){const t=pickR(CH[e.p].sore);log(`${n}: ${t}`,e.p);bubble(e.p,t)}else pendingTip='revenge'}break;
+      case 'handFull':if(e.why==='chest')say(`${B(e.p)} abriu um baú, mas está com a mão cheia`,e.p);log(`${n} está com a mão cheia e não ganhou carta`,e.p);break;
       case 'chests':D.chests=e.chests.slice();renderPieces();break;
-      case 'useShield':sfx('card');D.players[e.p].shield[e.k]=true;renderPieces();log(`${n} colocou um escudo numa peça`,e.p);await sleep(250);break;
-      case 'useTurbo':sfx('card');banner('Turbo!',e.p);log(`${n} ativou o Turbo: a próxima jogada anda +${L.TURBO}`,e.p);await sleep(300);break;
+      case 'useShield':sfx('card');D.players[e.p].shield[e.k]=true;renderPieces();say(`${B(e.p)} usou um <b>Escudo</b>`,e.p);log(`${n} colocou um escudo numa peça`,e.p);await sleep(900);break;
+      case 'useTurbo':sfx('card');say(`${B(e.p)} ativou o <b>Turbo</b> (+${L.TURBO} na próxima jogada)`,e.p);log(`${n} ativou o Turbo: a próxima jogada anda +${L.TURBO}`,e.p);await sleep(300);break;
       case 'useFreeze':{
-        sfx('freeze');banner('Congelou!',e.p);
+        sfx('freeze');say(e.pieces?`${B(e.p)} congelou ${e.pieces.length===1?'a peça mais avançada':e.pieces.length+' peças'} de ${B(e.q)}`:`${B(e.p)} congelou ${B(e.q)}`,e.p);
         if(e.pieces){D.players[e.q].fz=e.pieces.slice();renderPieces();log(`${n} travou ${e.pieces.length===1?'a peça mais avançada':'as '+e.pieces.length+' peças mais avançadas'} de ${nm(e.q)} na próxima vez`,e.p)}
-        else log(`${n} congelou ${nm(e.q)}`,e.p);
-        await sleep(400);break;}
-      case 'useReroll':sfx('card');log(`${n} usou Re-rolar no ${e.from}`,e.p);break;
-      case 'skip':log(`${n} estava congelado e perdeu a vez`,e.p);break;
+        else log(`${n} congelou ${nm(e.q)}: ele perde a próxima vez`,e.p);
+        await sleep(1000);break;}
+      case 'useReroll':sfx('card');say(`${B(e.p)} usou <b>Re-rolar</b> (tinha tirado ${e.from})`,e.p);log(`${n} usou Re-rolar no ${e.from}`,e.p);await sleep(700);break;
+      case 'skip':sfx('freeze');say(`${B(e.p)} está congelado e perdeu a vez`,e.p);log(`${n} estava congelado e perdeu a vez`,e.p);await sleep(1200);break;
       case 'extra':log(`${n} joga de novo`,e.p);break;
     }
     renderFeed();
@@ -616,7 +636,7 @@ async function netStart(first){
   store.set('name',name);OPTS.level=$('level').value;OPTS.tips=$('tipson').checked;store.set('opts',OPTS);
   $('err').textContent='Conectando…';
   try{if(!NET.ws)await netOpen()}catch(e){$('err').textContent='Não deu pra conectar ao servidor do jogo. O online funciona quando o jogo é aberto pelo endereço do servidor (ex.: o link do Render); aqui dá pra jogar no mesmo aparelho.';return}
-  $('err').textContent='';netSend({...first,name});
+  $('err').textContent='';netSend({...first,name,oldPid:(store.get('net',null)||{}).pid||''});
 }
 async function netResume(sv){try{await netOpen();netSend({t:'hello',code:sv.code,pid:sv.pid})}catch(e){}}
 function netLost(){
@@ -682,7 +702,7 @@ function showLobby(){
     const ctl=NET.host&&i>0&&(x.type==='open'||x.type==='off')?`<button data-i="${i}" data-to="${x.type==='open'?'off':'open'}">${x.type==='open'?'Deixar vazio':'Abrir vaga'}</button>`:'';
     const name=x.type==='human'?x.name:x.type==='off'?'Ninguém':x.type==='open'?'Vaga livre':CH[i].n+' (bot)';
     return`<li>${emb(i)}<b>${esc(name)}${i===NET.seat?' (você)':''}${i===R.host?' · anfitrião':''}</b><small>${st}</small>${ctl}</li>`}).join('');
-  $('lbMode').value=R.mode;$('lbLevel').value=R.level;$('lbMode').disabled=$('lbLevel').disabled=!NET.host;showModeinfo();
+  $('lbMode').value=R.mode;$('lbLevel').value=R.level;$('lbPowers').checked=R.powers!==false;$('lbMode').disabled=$('lbLevel').disabled=$('lbPowers').disabled=!NET.host;showModeinfo();
   $('lbStart').classList.toggle('hidden',!NET.host);$('lbWait').classList.toggle('hidden',NET.host);$('lbErr').textContent='';
 }
 function renderPlayersNet(){if(!busy)render()}
@@ -696,7 +716,7 @@ async function verifyFair(m){
     const key=await crypto.subtle.importKey('raw',seed,{name:'HMAC',hash:'SHA-256'},false,['sign']);
     const te=new TextEncoder(),vals=await Promise.all([...Array(m.draws)].map((_,i)=>crypto.subtle.sign('HMAC',key,te.encode(String(i))).then(b=>new DataView(b).getUint32(0)/4294967296)));
     let i=0;const rr=()=>vals[i++];
-    let s=L.createGame({players:m.setup.players,mode:m.setup.mode,rng:rr});
+    let s=L.createGame({players:m.setup.players,mode:m.setup.mode,rng:rr,powers:m.setup.powers!==false});
     for(const a of m.log)s=L.apply(s,a,rr).state;
     const sig=x=>JSON.stringify([x.players.map(p=>p.pcs),x.winner,x.counts,x.rolls]);
     return sig(s)===sig(NET.last||S)?`Dado conferido: a semente revelada bate com o código lacrado, e as ${m.log.length} jogadas refeitas com ela deram exatamente o mesmo resultado.`:'Atenção: refazendo a partida com a semente revelada, o resultado não bateu.';
@@ -765,7 +785,8 @@ function render(){
   $('hint').textContent=h;
   const canRoll=human&&!busy&&S.phase==='roll';
   $('dice').disabled=!canRoll;$('dice').classList.toggle('go',canRoll);
-  const HP=NET.on&&NET.seat>=0?S.players[NET.seat]:P;
+  const HP=NET.on&&NET.seat>=0?S.players[NET.seat]:P,pw=S.powers!==false;
+  $('handbox').classList.toggle('nopw',!pw);$('qcards').classList.toggle('hidden',!pw);
   $('handt').textContent=NET.on||HP.name==='Você'?'Suas cartas':`Cartas de ${HP.name}`;
   const usable=c=>human&&lg.some(a=>a.type==='card'&&a.card===c);
   let hh=HP.cards.length?HP.cards.map(c=>{const K=KINDS[c];return`<button class="card${sel===c?' sel':''}${usable(c)?'':' off'}" data-k="${c}" style="--k:${K.k}" aria-disabled="${!usable(c)}" title="${esc(K.n+': '+kdesc(c))}"><svg viewBox="0 0 24 24" aria-hidden="true">${K.i}</svg><b>${K.n}</b><small>${esc(kdesc(c))}</small></button>`}).join(''):'<p class="empty">Nenhuma carta. Pare num baú pra ganhar uma.</p>';
@@ -780,13 +801,14 @@ function render(){
     if(human&&!busy&&(S.stuck||sel==='freeze'))openSheet('handbox');
     else if(sel==='shield')closeSheets();
   }
-  $('plt').textContent=`Jogadores · modo ${S.mode==='quick'?'rápido':'clássico'}, vence com ${M.win} em casa`;
+  $('plt').textContent=`Jogadores · ${modeName(S)}, vence com ${M.win} em casa`;
   $('players').innerHTML=S.players.map((Q,q)=>{if(!L.isOn(Q))return'';
     return`<div class="pl${q===S.turn?' on':''}" style="--c:${COL[q]}">${emb(q)}<b>${esc(Q.name)}</b><em>${Q.type==='bot'?'bot · ':''}${Q.cards.length} carta${Q.cards.length===1?'':'s'}${Q.frozen||Q.fz.length?' · congelado':''}</em><div class="pr"><span style="width:${(L.score(S,q)*100).toFixed(1)}%"></span></div></div>`}).join('');
   const mx=Math.max(1,...S.counts);
   $('bars').innerHTML=S.counts.map((c,i)=>`<div class="bar"><b>${i+1}</b><div><span style="width:${c/mx*100}%"></span></div><em>${S.rolls?Math.round(c/S.rolls*100):0}% · ${c}</em></div>`).join('');
   $('fairn').textContent=`${S.rolls} rolagens até agora. Cada face tende a 16,7%. O sorteio usa o gerador criptográfico do navegador, e nada no jogo muda a chance do dado.`;
   renderFeed();
+  setNewLabel();
   const who=reactor();
   $('reacts').innerHTML=who<0?'':REACTS.map(t=>`<button data-r="${esc(t)}" style="border:2px solid ${COL[who]}">${esc(t)}</button>`).join('');
   coach();
@@ -807,7 +829,7 @@ function coach(){
     else if(S.stuck&&!seen.has('stuck'))id='stuck';
     else if(S.phase==='roll'&&!seen.has('roll'))id='roll';
     else if(S.phase==='move'&&!S.stuck&&!seen.has('move'))id='move';
-    else if(S.phase==='roll'&&P.cards.length&&!seen.has('card'))id='card';
+    else if(S.phase==='roll'&&S.powers!==false&&P.cards.length&&!seen.has('card'))id='card';
     else if(S.phase==='roll'&&seen.has('card')&&S.rolls>12&&!seen.has('react'))id='react';
   }
   tipNow=id;box.classList.toggle('hidden',!id);if(id)$('coacht').textContent=TIPS[id];
@@ -826,7 +848,7 @@ function showWin(){
   if(!S||S.phase!=='over')return;
   sfx('win');
   $('wint').textContent=`${nm(S.winner)} venceu!`;
-  $('wins').textContent=`Modo ${S.mode==='quick'?'rápido':'clássico'} · ${S.rolls} rolagens na partida.${NET.on&&!NET.host?' O anfitrião pode começar outra partida na mesma sala.':''}`;
+  $('wins').textContent=`Modo ${modeName(S)} · ${S.rolls} rolagens na partida.${NET.on&&!NET.host?' O anfitrião pode começar outra partida na mesma sala.':''}`;
   const order=L.active(S).map(q=>({q,s:L.score(S,q)+(q===S.winner?9:0)})).sort((a,b)=>b.s-a.s);
   const got=(MATCH.got||[]).map(id=>G.ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean);
   $('wach').textContent=got.length?`Conquistas nesta partida: ${got.map(a=>a.name).join(', ')}.`:(MATCH.me>=0?`Suas vitórias: ${PROF.wins} · sequência atual: ${PROF.streak}.`:'');
@@ -841,7 +863,9 @@ const MODEINFO={
   quick:'<b>Rápido</b> (uns 10 min com 4 jogadores): cada um já começa com 1 peça fora da base, sai da base com 1 ou 6, e vence quem levar <b>2 peças</b> pra casa primeiro.',
   classic:'<b>Clássico</b> (uns 20 min com 4 jogadores): o ludo de sempre. Todas as peças começam na base, só sai com 6, e vence quem levar <b>as 4 peças</b> pra casa.'
 };
-function showModeinfo(){$('modeinfo').innerHTML=MODEINFO[$('mode').value];$('lbModeinfo').innerHTML=MODEINFO[$('lbMode').value]}
+const PWTXT=on=>on?' Com <b>baús de poder</b>: parar num baú dá uma carta, e quem é capturado ganha uma de vingança.':' <b>Sem baús</b>: só dado e estratégia, sem cartas.';
+function showModeinfo(){$('modeinfo').innerHTML=MODEINFO[$('mode').value]+PWTXT($('powers').checked);$('lbModeinfo').innerHTML=MODEINFO[$('lbMode').value]+PWTXT($('lbPowers').checked)}
+const modeName=x=>`${x.mode==='quick'?'rápido':'clássico'} ${x.powers===false?'sem baús':'com baús'}`;
 function setTab(online){
   $('tabLocal').setAttribute('aria-selected',String(!online));$('tabOnline').setAttribute('aria-selected',String(online));
   $('pLocal').classList.toggle('hidden',online);$('pOnline').classList.toggle('hidden',!online);
@@ -851,13 +875,14 @@ function setTab(online){
 function openSetup(){
   const cfg=S&&S.cfg||DEFN.map((n,i)=>({name:n,type:DEFT[i]}));
   $('seats').innerHTML=cfg.map((c,i)=>`<div class="seat" title="${CNAME[i]} · ${CH[i].n}">${emb(i)}<input id="nm${i}" maxlength="14" value="${esc(c.name)}" aria-label="Nome do jogador ${CNAME[i]}"><select id="ty${i}" aria-label="Quem joga com ${CNAME[i]}"><option value="human"${c.type==='human'?' selected':''}>Pessoa</option><option value="bot"${c.type==='bot'?' selected':''}>Bot</option><option value="off"${c.type==='off'?' selected':''}>Ninguém</option></select></div>`).join('');
-  $('mode').value=S&&S.mode||'quick';$('level').value=OPTS.level;$('speed').value=String(OPTS.speed);$('tipson').checked=OPTS.tips&&!Object.keys(TIPS).every(k=>seen.has(k));tipsReset=false;
+  $('mode').value=S&&S.mode||'classic';$('powers').checked=OPTS.powers!==false;$('pwlist').classList.toggle('off',!$('powers').checked);$('level').value=OPTS.level;$('speed').value=String(OPTS.speed);$('tipson').checked=OPTS.tips&&!Object.keys(TIPS).every(k=>seen.has(k));tipsReset=false;
   $('onName').value=store.get('name','');showModeinfo();
+  setNewLabel();$('setupx').classList.toggle('hidden',!inGame()||NET.on);$('menu').classList.add('hidden');
   $('err').textContent='';$('win').classList.add('hidden');$('lobby').classList.add('hidden');$('setup').classList.remove('hidden');
 }
-function newGame(cfg,mode){
+function newGame(cfg,mode,powers=true){
   GID++;busy=false;sel=null;feed=[];pendingTip=null;
-  S=L.createGame({players:cfg.map((c,i)=>({name:(c.name||'').trim()||DEFN[i],type:c.type})),mode,rng});
+  S=L.createGame({players:cfg.map((c,i)=>({name:(c.name||'').trim()||DEFN[i],type:c.type})),mode,rng,powers});
   S.cfg=cfg;D=L.clone(S);
   MATCH=G.newMatch(S.players.findIndex(P=>P.type==='human'));MATCH.got=[];
   log(mode==='quick'?'Partida rápida! Cada um começa com 1 peça fora e uma carta. Tire 1 ou 6 pra sair da base. Vence quem levar 2 peças pra casa.':'Partida clássica! Cada um recebeu uma carta. Tire 6 pra colocar uma peça em jogo.');
@@ -873,16 +898,37 @@ $('start').addEventListener('click',()=>{
   OPTS.level=$('level').value;OPTS.speed=+$('speed').value;
   if($('tipson').checked&&tipsReset){seen.clear();store.set('tips',[])}
   OPTS.tips=$('tipson').checked;store.set('opts',OPTS);
-  newGame(cfg,$('mode').value);
+  OPTS.powers=$('powers').checked;store.set('opts',OPTS);
+  newGame(cfg,$('mode').value,OPTS.powers);
 });
-$('again').addEventListener('click',()=>{if(NET.on){netSend({t:'start'});return}newGame(S.cfg||S.players.map(P=>({name:P.name,type:P.type})),S.mode)});
+$('again').addEventListener('click',()=>{if(NET.on){netSend({t:'start'});return}newGame(S.cfg||S.players.map(P=>({name:P.name,type:P.type})),S.mode,S.powers!==false)});
 $('change').addEventListener('click',()=>{if(NET.on)netLeave();openSetup()});
-$('newg').addEventListener('click',openSetup);
+// Durante uma partida o botão vira Menu: continuar, começar outra (no aparelho) ou sair da sala (online)
+const inGame=()=>!!S&&S.phase!=='over';
+function setNewLabel(){const ig=inGame();$('newg').querySelector('.l1').textContent=ig?'Menu':'Nova partida';$('newg').querySelector('.l2').textContent=ig?'Menu':'Nova'}
+function openMenu(){
+  $('menuinfo').textContent=NET.on?`Sala ${NET.code} · ${modeName(S)}. Se você sair, o jogo joga por você até a partida acabar.`:`Modo ${modeName(S)}. Começar outra partida abre a montagem; esta só é trocada quando você tocar em Jogar.`;
+  $('mNew').classList.toggle('hidden',NET.on);$('mLeave').classList.toggle('hidden',!NET.on);
+  $('mLeave').textContent='Sair da sala';$('mConfirm').textContent='';delete $('mLeave').dataset.sure;
+  $('menu').classList.remove('hidden');
+}
+$('newg').addEventListener('click',()=>{if(inGame())openMenu();else openSetup()});
+$('mResume').addEventListener('click',()=>$('menu').classList.add('hidden'));
+$('menu').addEventListener('click',e=>{if(e.target.id==='menu')$('menu').classList.add('hidden')});
+$('mNew').addEventListener('click',()=>{$('menu').classList.add('hidden');openSetup()});
+$('mLeave').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tocar de novo pra sair';$('mConfirm').textContent='Tem certeza? Você sai da partida.';return}
+  netLeave();GID++;S=null;D=null;busy=false;sel=null;$('menu').classList.add('hidden');drawBoard();buildPieces();openSetup();setTab(true);
+});
+$('setupx').addEventListener('click',()=>$('setup').classList.add('hidden'));
 $('tipson').addEventListener('change',e=>{tipsReset=e.target.checked});
 $('mode').addEventListener('change',showModeinfo);
 $('tabLocal').addEventListener('click',()=>setTab(false));
 $('tabOnline').addEventListener('click',()=>setTab(true));
-$('onCreate').addEventListener('click',()=>netStart({t:'create',mode:$('mode').value,level:$('level').value}));
+$('onCreate').addEventListener('click',()=>{OPTS.powers=$('powers').checked;netStart({t:'create',mode:$('mode').value,level:$('level').value,powers:OPTS.powers})});
+$('powers').addEventListener('change',e=>{$('pwlist').classList.toggle('off',!e.target.checked);showModeinfo()});
+$('lbPowers').addEventListener('change',e=>netSend({t:'config',powers:e.target.checked}));
 $('onJoin').addEventListener('click',()=>{const c=$('onCode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){$('err').textContent='O código tem 4 letras.';return}netStart({t:'join',code:c})});
 $('onCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('onJoin').click()});
 $('lbCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('lbLink').value);$('lbCopy').textContent='Copiado!'}catch(e){$('lbLink').select();$('lbCopy').textContent='Selecionado'}setTimeout(()=>$('lbCopy').textContent='Copiar',1800)});
@@ -920,7 +966,8 @@ function closeSheets(){for(const k in SHEETS)closeSheet(k)}
 for(const[id,btn]of Object.entries(SHEETS))$(btn).addEventListener('click',e=>{e.stopPropagation();if(sheetOpen(id)){closeSheet(id);if(id==='handbox'&&sel==='freeze'){sel=null}render()}else openSheet(id)});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(sel==='freeze')sel=null;closeSheets();render()}));
 document.addEventListener('click',e=>{
-  if(!mobile()||e.target.closest('.sheet,.quick,.modal'))return;
+  // composedPath guarda o caminho do toque mesmo se o botão tocado foi redesenhado no meio do caminho
+  if(!mobile()||e.composedPath().some(el=>el.closest&&el.closest('.sheet,.quick,.modal')))return;
   if(sheetOpen('handbox')||sheetOpen('reactbox')){if(sel==='freeze')sel=null;closeSheets();render()}
 });
 addEventListener('scroll',()=>{for(const k in SHEETS)if(sheetOpen(k))placeSheet(k)},{passive:true});
@@ -953,6 +1000,8 @@ $('layer').addEventListener('click',e=>{
 });
 addEventListener('keydown',e=>{
   if(e.code==='Escape'&&!$('prof').classList.contains('hidden')){$('prof').classList.add('hidden');return}
+  if(e.code==='Escape'&&!$('menu').classList.contains('hidden')){$('menu').classList.add('hidden');return}
+  if(e.code==='Escape'&&inGame()&&!$('setup').classList.contains('hidden')){$('setup').classList.add('hidden');return}
   if(e.code==='Escape'&&(sheetOpen('handbox')||sheetOpen('reactbox'))){if(sel==='freeze')sel=null;closeSheets();render();return}
   if(e.code==='Escape'&&sel){sel=null;render();return}
   if(e.code!=='Space'||!S||!$('setup').classList.contains('hidden')||!$('win').classList.contains('hidden'))return;

@@ -15,7 +15,7 @@ import { botAction } from '../ai.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = +process.env.PORT || 8080;
-const TURN_MS = +process.env.TURN_MS || 30000;     // tempo de cada jogada de uma pessoa
+const TURN_MS = +process.env.TURN_MS || 10000;     // tempo de cada jogada de uma pessoa (10 s)
 const PACE = +process.env.BOT_PACE || 1;            // 1 = ritmo normal (testes usam menos)
 const AWAY_MS = 3000 * PACE;                        // pessoa desconectada: bot joga por ela depois disso
 const BOT_MS = { roll: 900 * PACE, move: 650 * PACE };
@@ -58,7 +58,7 @@ const clean = (s, n = 14) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').t
 
 function publicRoom(r) {
   return {
-    code: r.code, mode: r.mode, level: r.level, phase: r.phase, host: r.host,
+    code: r.code, mode: r.mode, powers: r.powers, level: r.level, phase: r.phase, host: r.host,
     seats: r.seats.map(x => ({ type: x.type, name: x.name, connected: x.pid ? r.socks.has(x.pid) : null, me: false })),
   };
 }
@@ -78,8 +78,9 @@ function startGame(r) {
   r.seed = crypto.randomBytes(32).toString('hex');
   r.commit = sha256(r.seed);
   r.rng = fairRng(r.seed);
-  r.setup = { players, mode: r.mode };
-  r.S = L.createGame({ players, mode: r.mode, rng: r.rng });
+  r.setup = { players, mode: r.mode, powers: r.powers };
+  r.S = L.createGame({ players, mode: r.mode, rng: r.rng, powers: r.powers });
+  r.autoSeat = -1;
   r.log = [];
   r.phase = 'play';
   sendRoom(r);
@@ -95,12 +96,15 @@ function tick(r) {
   if (S.phase === 'over') return;               // o fim é avisado depois da última jogada (em apply)
   const isBot = r.S.players[S.turn].type === 'bot';
   const away = !isBot && !r.socks.has(x.pid);
-  const ms = isBot ? BOT_MS[S.phase] || 800 : away ? AWAY_MS : TURN_MS;
+  const auto = !isBot && r.autoSeat === S.turn;   // estourou o tempo nesta vez: o resto é automático
+  const ms = isBot || auto ? BOT_MS[S.phase] || 800 : away ? AWAY_MS : TURN_MS;
   r.deadline = Date.now() + ms;
   r.timer = setTimeout(() => {
     if (r.phase !== 'play' || r.S !== S) return;
-    const a = botAction(S, Math.random, { level: isBot ? r.level : 'medium' });
-    apply(r, a, isBot ? 'bot' : away ? 'away' : 'timeout');
+    // jogando por uma pessoa (tempo esgotado ou fora), o jogo só rola e anda: não gasta as cartas dela
+    const a = botAction(S, Math.random, isBot ? { level: r.level } : { level: 'medium', uses: [] });
+    if (!isBot && !away && !auto) r.autoSeat = S.turn;
+    apply(r, a, isBot ? 'bot' : away ? 'away' : auto ? 'auto' : 'timeout');
   }, ms);
 }
 
@@ -108,6 +112,7 @@ function apply(r, a, by) {
   let res;
   try { res = L.apply(r.S, a, r.rng); } catch (e) { return false; }
   r.log.push(a);
+  if (by === 'you' || res.state.turn !== r.autoSeat) r.autoSeat = -1;
   r.S = res.state;
   r.last = Date.now();
   tick(r);
@@ -124,21 +129,37 @@ function finish(r) {
 }
 
 /* ---------------- mensagens ---------------- */
+// Põe a pessoa de volta no lugar dela (mesmo identificador) e manda o estado atual
+function rejoin(r, ws, pid) {
+  attach(r, ws, pid);
+  send(ws, { t: 'joined', code: r.code, pid });
+  sendRoom(r);
+  if (r.phase !== 'lobby') send(ws, { t: 'sync', state: r.S, commit: r.commit, setup: r.setup, left: r.deadline ? r.deadline - Date.now() : 0 });
+  if (r.phase === 'over') send(ws, { t: 'over', seed: r.seed, commit: r.commit, log: r.log, setup: r.setup, draws: r.rng.count() });
+  if (r.phase === 'play') tick(r);
+}
+// Quem entra com o código numa sala onde já tem lugar: mesmo aparelho, mesmo nome, ou a única vaga de alguém que caiu
+function findSeat(r, msg) {
+  const off = r.seats.map((x, i) => i).filter(i => r.seats[i].type === 'human' && r.seats[i].pid && !r.socks.has(r.seats[i].pid));
+  const byPid = r.seats.findIndex(x => x.pid && x.pid === msg.oldPid);
+  if (byPid >= 0) return byPid;
+  const nm = clean(msg.name).toLowerCase();
+  const byName = off.find(i => r.seats[i].name.toLowerCase() === nm);
+  if (byName !== undefined) return byName;
+  if (r.phase !== 'lobby' && off.length === 1) return off[0];
+  return -1;
+}
+
 function handle(ws, msg) {
   const t = msg && msg.t;
-  if (t === 'hello') { // reconexão
+  if (t === 'hello') { // reconexão automática
     const r = rooms.get(String(msg.code || '').toUpperCase());
     if (!r || seatOf(r, msg.pid) < 0) return send(ws, { t: 'gone' });
-    attach(r, ws, msg.pid);
-    sendRoom(r);
-    if (r.phase !== 'lobby') send(ws, { t: 'sync', state: r.S, commit: r.commit, setup: r.setup, left: r.deadline ? r.deadline - Date.now() : 0 });
-    if (r.phase === 'over') send(ws, { t: 'over', seed: r.seed, commit: r.commit, log: r.log, setup: r.setup, draws: r.rng.count() });
-    if (r.phase === 'play') tick(r);
-    return;
+    return rejoin(r, ws, msg.pid);
   }
   if (t === 'create') {
     const code = newCode(), pid = ws.pid;
-    const r = { code, mode: msg.mode === 'classic' ? 'classic' : 'quick', level: LEVELS.includes(msg.level) ? msg.level : 'medium',
+    const r = { code, mode: msg.mode === 'quick' ? 'quick' : 'classic', powers: msg.powers !== false, level: LEVELS.includes(msg.level) ? msg.level : 'medium',
       phase: 'lobby', hostPid: pid, host: 0, socks: new Map(), last: Date.now(),
       seats: [{ type: 'human', name: clean(msg.name) || 'Anfitrião', pid }, { type: 'open', name: '', pid: null }, { type: 'open', name: '', pid: null }, { type: 'open', name: '', pid: null }] };
     rooms.set(code, r);
@@ -149,7 +170,9 @@ function handle(ws, msg) {
   if (t === 'join') {
     const r = rooms.get(String(msg.code || '').toUpperCase().trim());
     if (!r) return send(ws, { t: 'error', msg: 'Sala não encontrada. Confira o código.' });
-    if (r.phase !== 'lobby') return send(ws, { t: 'error', msg: 'Essa partida já começou.' });
+    const back = findSeat(r, msg);
+    if (back >= 0) return rejoin(r, ws, r.seats[back].pid);
+    if (r.phase !== 'lobby') return send(ws, { t: 'error', msg: 'Essa partida já começou. Para voltar ao seu lugar, entre com o mesmo nome que você usou.' });
     const i = r.seats.findIndex(x => x.type === 'open');
     if (i < 0) return send(ws, { t: 'error', msg: 'A sala está cheia.' });
     r.seats[i] = { type: 'human', name: clean(msg.name) || 'Jogador ' + (i + 1), pid: ws.pid };
@@ -162,7 +185,8 @@ function handle(ws, msg) {
   const seat = seatOf(r, ws.pid), isHost = r.hostPid === ws.pid;
   r.last = Date.now();
   if (t === 'config' && isHost && r.phase === 'lobby') {
-    if (msg.mode) r.mode = msg.mode === 'classic' ? 'classic' : 'quick';
+    if (msg.mode) r.mode = msg.mode === 'quick' ? 'quick' : 'classic';
+    if (typeof msg.powers === 'boolean') r.powers = msg.powers;
     if (LEVELS.includes(msg.level)) r.level = msg.level;
     if (Number.isInteger(msg.seat) && msg.seat > 0 && msg.seat < 4 && ['open', 'off'].includes(msg.type) && r.seats[msg.seat].type !== 'human') r.seats[msg.seat].type = msg.type;
     return sendRoom(r);

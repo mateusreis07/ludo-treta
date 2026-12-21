@@ -296,3 +296,20 @@ test('bots fácil e difícil só fazem jogadas permitidas e terminam a partida',
     assert.equal(s.phase, 'over');
   }
 });
+
+test('sem baús de poder: nenhum baú, nenhuma carta e nenhuma vingança', () => {
+  const rng = L.seeded(11);
+  let s = L.createGame({ players: seats(['bot', 'bot', 'bot', 'bot']), mode: 'classic', rng, powers: false });
+  assert.equal(s.powers, false);
+  assert.equal(s.chests.length, 0);
+  assert.ok(s.players.every(P => P.cards.length === 0));
+  let caps = 0;
+  while (s.phase !== 'over') {
+    const r = L.apply(s, botAction(s, rng), rng);
+    for (const e of r.events) { assert.ok(!['card', 'chest', 'handFull'].includes(e.t)); if (e.t === 'capture') caps++; }
+    assert.ok(!L.legalActions(r.state).some(a => a.type === 'card'));
+    s = r.state;
+  }
+  assert.ok(caps > 0, 'houve capturas, e mesmo assim ninguém ganhou carta');
+  assert.ok(s.players.every(P => P.cards.length === 0));
+});
