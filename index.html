@@ -407,7 +407,7 @@ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const rng=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 
-let S=null,D=null,feed=[],sel=null,busy=false,GID=0,actN=0,autoMove=false,decideAt=0,muted=false,AC=null,rx=0,ry=0,pieceEl=[],tipT=0,tipNow=null,pendingTip=null,reactT=0;
+let S=null,D=null,feed=[],sel=null,busy=false,GID=0,actN=0,autoMove=false,decideAt=0,turnAt=0,localAuto=-1,muted=false,AC=null,rx=0,ry=0,pieceEl=[],tipT=0,tipNow=null,pendingTip=null,reactT=0;
 // Preferências e dicas já vistas ficam só neste aparelho
 const store={get(k,d){try{const v=localStorage.getItem('ludoArena.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ludoArena.'+k,JSON.stringify(v))}catch(e){}}};
 const OPTS=Object.assign({level:'medium',speed:1,tips:true,calm:false,powers:true,cb:false},store.get('opts',{}));
@@ -592,7 +592,7 @@ async function spin(v){
 const mine=()=>!!S&&S.phase!=='over'&&(NET.on?S.turn===NET.seat:L.cur(S).type==='human');
 async function act(a){
   if(busy||!S||S.phase==='over')return;
-  decideAt=0;
+  decideAt=0;turnAt=0;
   if(NET.on){
     if(!mine()||NET.wait||!L.isLegal(S,a))return;
     const done={roll:'roll',move:'move',card:'card',pass:'stuck'}[a.type];if(done)seeTip(done);
@@ -657,15 +657,20 @@ function schedule(){
   const P=L.cur(S);
   if(NET.on&&!mine())return;
   if(P.type==='bot'){sleep(S.phase==='roll'?650:450).then(()=>act(botAction(S,rng,{level:OPTS.level})));return}
+  // No mesmo aparelho, 10 s por jogada; se estourar, o resto daquela vez é automático (no online quem conta é o servidor)
+  if(!NET.on){
+    if(localAuto!==S.turn)localAuto=-1;
+    if(localAuto===S.turn){const n=actN;sleep(S.phase==='roll'?650:450).then(()=>{if(actN===n&&!busy&&mine())act(botAction(S,rng,{uses:[]}))});return}
+  }
   // Humano: se todas as jogadas possíveis levam ao mesmo lugar (uma peça só, ou várias saindo da base),
   // a peça anda sozinha. Com Re-rolar na mão, nunca anda sozinha: a pessoa escolhe entre andar e re-rolar.
   if(S.phase==='move'&&!S.stuck&&!(OPTS.tips&&!seen.has('move'))){
     const lg=L.legalActions(S),mv=lg.filter(a=>a.type==='move');
     if(lg.some(a=>a.card==='reroll')){
-      // escolha entre andar e re-rolar: 5 s; sem escolha, anda com a melhor peça (no online quem conta o tempo é o servidor)
+      // escolha entre andar e re-rolar: 10 s; sem escolha, anda com a melhor peça (no online quem conta o tempo é o servidor)
       if(mv.length&&!NET.on){
-        const n=actN,g=GID;decideAt=Date.now()+5000;render();
-        setTimeout(()=>{if(g===GID&&actN===n&&!busy&&!sel&&mine()&&S.phase==='move'){decideAt=0;act(botAction(S,rng,{uses:[]}))}},5000);
+        const n=actN,g=GID;decideAt=Date.now()+10000;render();
+        setTimeout(()=>{if(g===GID&&actN===n&&!busy&&!sel&&mine()&&S.phase==='move'){decideAt=0;act(botAction(S,rng,{uses:[]}))}},10000);
       }
       return;
     }
@@ -673,7 +678,12 @@ function schedule(){
       const a=mv[0],n=actN,wait=350;
       autoMove=true;render();
       sleep(wait).then(()=>{if(actN===n&&!busy&&!sel)act(a);else{autoMove=false;render()}});
+      return;
     }
+  }
+  if(!NET.on&&!tipNow&&!S.stuck){
+    const n=actN,g=GID;turnAt=Date.now()+10000;
+    setTimeout(()=>{if(g===GID&&actN===n&&!busy&&mine()){turnAt=0;localAuto=S.turn;sel=null;log(`${L.cur(S).name} demorou e o jogo jogou por ele`,S.turn);act(botAction(S,rng,{uses:[]}))}},10000);
   }
 }
 
@@ -724,7 +734,7 @@ function onNet(m){
   }
   if(m.t==='start'||m.t==='sync'){
     GID++;NET.on=true;NET.wait=false;NET.q=[];NET.running=false;NET.commit=m.commit;NET.fair='';busy=false;sel=null;
-    S=m.state;D=L.clone(S);
+    S=m.state;D=L.clone(S);NET.auto=false;
     if(m.t==='start'){feed=[];MATCH=G.newMatch(NET.seat);MATCH.got=[];pendingTip=null;
       log(`Partida online ${S.mode==='quick'?'rápida':'clássica'}! Código lacrado do dado: ${m.commit.slice(0,12)}… (a semente é revelada no fim).`)}
     else if(MATCH.me!==NET.seat){MATCH=G.newMatch(NET.seat);MATCH.got=[]}
@@ -733,7 +743,7 @@ function onNet(m){
     ['setup','lobby','win'].forEach(id=>$(id).classList.add('hidden'));
     render();schedule();return;
   }
-  if(m.t==='update'){NET.last=m.state;NET.q.push(m);netRun();return}
+  if(m.t==='update'){m.at=Date.now();NET.last=m.state;NET.q.push(m);netRun();return}
   if(m.t==='react'){bubble(m.p,m.text);return}
   if(m.t==='over'){verifyFair(m).then(t=>{NET.fair=t;$('wfair').textContent=t});return}
 }
@@ -750,7 +760,7 @@ async function netRun(){
     await play(m.events,g);
     if(g!==GID){NET.running=false;return}
     D=L.clone(S);busy=false;
-    NET.deadline=m.left?Date.now()+m.left-80*NET.q.length:0;
+    NET.deadline=m.left?m.at+m.left:0;NET.auto=!!m.auto;
     render();schedule();
   }
   NET.running=false;
@@ -789,8 +799,10 @@ async function verifyFair(m){
 }
 setInterval(()=>{
   const el=$('tmr');
+  if(!NET.on&&turnAt&&S&&mine()&&!decideAt){const sec=Math.max(0,Math.ceil((turnAt-Date.now())/1000));el.classList.remove('hidden');el.textContent=`${L.cur(S).name==='Você'?'Sua vez':'Vez de '+L.cur(S).name} · ${sec} s`;return}
   if(!NET.on&&decideAt&&S&&S.phase==='move'){const sec=Math.max(0,Math.ceil((decideAt-Date.now())/1000));el.classList.remove('hidden');el.textContent=`Anda sozinho em ${sec} s`;return}
-  if(!NET.on||!S||S.phase==='over'||!NET.deadline||S.players[S.turn].type!=='human'){el.classList.add('hidden');return}
+  if(NET.on&&NET.auto&&S&&S.phase!=='over'){el.classList.remove('hidden');el.textContent=mine()?'O jogo está jogando por você':`O jogo está jogando por ${nm(S.turn)}`;return}
+  if(!NET.on||busy||!S||S.phase==='over'||!NET.deadline||S.players[S.turn].type!=='human'){el.classList.add('hidden');return}
   const sec=Math.max(0,Math.ceil((NET.deadline-Date.now())/1000));
   el.classList.remove('hidden');el.textContent=mine()?`Sua vez · ${sec} s`:`${nm(S.turn)} tem ${sec} s`;
 },500);
@@ -958,7 +970,7 @@ function openSetup(){
   $('err').textContent='';$('win').classList.add('hidden');$('lobby').classList.add('hidden');$('setup').classList.remove('hidden');
 }
 function newGame(cfg,mode,powers=true){
-  GID++;busy=false;sel=null;feed=[];pendingTip=null;
+  GID++;busy=false;sel=null;feed=[];pendingTip=null;turnAt=0;localAuto=-1;decideAt=0;
   S=L.createGame({players:cfg.map((c,i)=>({name:(c.name||'').trim()||DEFN[i],type:c.type})),mode,rng,powers});
   S.cfg=cfg;D=L.clone(S);
   MATCH=G.newMatch(S.players.findIndex(P=>P.type==='human'));MATCH.got=[];

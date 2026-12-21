@@ -16,7 +16,7 @@ import { botAction } from '../ai.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = +process.env.PORT || 8080;
 const TURN_MS = +process.env.TURN_MS || 10000;     // tempo de cada jogada de uma pessoa (10 s)
-const DECIDE_MS = +process.env.DECIDE_MS || 5000;  // tempo para decidir entre andar e usar o Re-rolar
+const DECIDE_MS = +process.env.DECIDE_MS || 10000; // tempo para decidir entre andar e usar o Re-rolar (10 s)
 const PACE = +process.env.BOT_PACE || 1;            // 1 = ritmo normal (testes usam menos)
 const AWAY_MS = 3000 * PACE;                        // pessoa desconectada: bot joga por ela depois disso
 const BOT_MS = { roll: 900 * PACE, move: 650 * PACE };
@@ -85,12 +85,19 @@ function startGame(r) {
   r.log = [];
   r.phase = 'play';
   sendRoom(r);
-  broadcast(r, { t: 'start', state: r.S, commit: r.commit, setup: r.setup });
   tick(r);
+  broadcast(r, { t: 'start', state: r.S, commit: r.commit, setup: r.setup, left: r.deadline - Date.now() });
 }
 
 // Agenda a próxima coisa automática: jogada de bot, tempo esgotado ou pessoa ausente
-function tick(r) {
+// Tempo que os celulares levam animando a última jogada: o relógio da pessoa só começa depois disso
+const ANIM = { roll: 900, enter: 300, home: 300, capture: 950, blocked: 950, card: 750, handFull: 300, useShield: 950, useTurbo: 350, useFreeze: 1050, useReroll: 750, skip: 1250, noMove: 850, threeSixes: 950 };
+function animMs(events) {
+  let ms = 0;
+  for (const e of events || []) ms += e.t === 'step' ? (e.to - e.from) * 170 : ANIM[e.t] || 0;
+  return Math.min(ms, 7000) * PACE;
+}
+function tick(r, extra = 0) {
   clearTimeout(r.timer); r.deadline = 0;
   if (r.phase !== 'play') return;
   const S = r.S, x = r.seats[S.turn];
@@ -98,10 +105,10 @@ function tick(r) {
   const isBot = r.S.players[S.turn].type === 'bot';
   const away = !isBot && !r.socks.has(x.pid);
   const auto = !isBot && r.autoSeat === S.turn;   // estourou o tempo nesta vez: o resto é automático
-  // escolha entre andar e usar o Re-rolar: 5 s; se não escolher, anda (sem marcar a pessoa como ausente)
+  // escolha entre andar e usar o Re-rolar: 10 s; se não escolher, anda (sem marcar a pessoa como ausente)
   const lg = !isBot && !away && !auto && S.phase === 'move' ? L.legalActions(S) : [];
   const decide = lg.some(a => a.card === 'reroll') && lg.some(a => a.type === 'move');
-  const ms = isBot || auto ? BOT_MS[S.phase] || 800 : away ? AWAY_MS : decide ? Math.min(TURN_MS, DECIDE_MS) : TURN_MS;
+  const ms = (isBot || auto ? BOT_MS[S.phase] || 800 : away ? AWAY_MS : decide ? Math.min(TURN_MS, DECIDE_MS) : TURN_MS) + extra;
   r.deadline = Date.now() + ms;
   r.timer = setTimeout(() => {
     if (r.phase !== 'play' || r.S !== S) return;
@@ -120,8 +127,8 @@ function apply(r, a, by) {
   if (by === 'decide') r.autoSeat = -1;
   r.S = res.state;
   r.last = Date.now();
-  tick(r);
-  broadcast(r, { t: 'update', events: res.events, state: r.S, by, left: r.deadline ? r.deadline - Date.now() : 0 });
+  tick(r, animMs(res.events));
+  broadcast(r, { t: 'update', events: res.events, state: r.S, by, auto: r.autoSeat === r.S.turn, left: r.deadline ? r.deadline - Date.now() : 0 });
   if (r.S.phase === 'over') finish(r);
   return true;
 }
